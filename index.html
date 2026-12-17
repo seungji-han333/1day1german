@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>오늘의 독일어 필사</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      max-width: 600px;
+      margin: 50px auto;
+      padding: 0 20px;
+    }
+    #date-info {
+      color: #666;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+    #target-sentence {
+      font-size: 22px;
+      font-weight: bold;
+      background-color: #f4f4f4;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 0;
+    }
+    .umlaut-buttons button {
+      font-size: 16px;
+      padding: 6px 12px;
+      margin: 4px 2px;
+      cursor: pointer;
+    }
+    #user-input {
+      width: 100%;
+      font-size: 18px;
+      padding: 10px;
+      margin-top: 10px;
+      box-sizing: border-box;
+    }
+    #check-btn {
+      font-size: 16px;
+      padding: 10px 20px;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+    #result {
+      font-size: 18px;
+      font-weight: bold;
+      margin-top: 15px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <h1>오늘의 독일어 한 문장</h1>
+  <p id="date-info"></p>
+  <p id="target-sentence" lang="de"></p>
+
+  <div class="umlaut-buttons">
+    <button type="button" onclick="addChar('Ä')">Ä</button>
+    <button type="button" onclick="addChar('Ö')">Ö</button>
+    <button type="button" onclick="addChar('Ü')">Ü</button>
+    <button type="button" onclick="addChar('ä')">ä</button>
+    <button type="button" onclick="addChar('ö')">ö</button>
+    <button type="button" onclick="addChar('ü')">ü</button>
+    <button type="button" onclick="addChar('ß')">ß</button>
+  </div>
+
+  <input type="text" id="user-input" placeholder="위 문장을 그대로 입력해 보세요">
+  <button type="button" id="check-btn" onclick="checkAnswer()">확인</button>
+
+  <p id="result"></p>
+
+  <script>
+    // 1. 매일 돌아가며 나올 독일어 문장 목록 (원하는 만큼 계속 추가 가능)
+    const sentences = [
+      { de: "Aller Anfang ist schwer.", ko: "모든 시작은 어렵다." },
+      { de: "Übung macht den Meister.", ko: "연습이 달인을 만든다." },
+      { de: "Gute Freunde sind wie gute Bücher.", ko: "좋은 친구는 좋은 책과 같다." },
+      { de: "Morgenstund hat Gold im Mund.", ko: "아침 시간은 입에 황금을 물고 있다. (일찍 일어나는 새가 벌레를 잡는다)" },
+      { de: "Ohne Fleiß kein Preis.", ko: "부지런함 없이는 대가도 없다." },
+      { de: "Der Weg ist das Ziel.", ko: "길 그 자체가 목적지다." },
+      { de: "Ende gut, alles gut.", ko: "끝이 좋으면 다 좋다." },
+      { de: "Die Gedanken sind frei.", ko: "생각은 자유롭다." }
+    ];
+
+    // 2. 기준일로부터 며칠이 지났는지 계산하기
+    const startDate = new Date(2026, 11, 17); // 2026년 12월 17일 (월은 0부터 세기 때문에 12월 = 11)
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+    const oneDayMs = 1000 * 60 * 60 * 24; // 하루를 밀리초(ms)로 환산한 값
+    const diffDays = Math.round((today - startDate) / oneDayMs);
+
+    // 3. 나머지(%) 계산으로 오늘의 문장 번호 뽑기
+    const todayIndex = ((diffDays % sentences.length) + sentences.length) % sentences.length;
+    const todaySentence = sentences[todayIndex];
+
+    // 4. 화면에 오늘 날짜와 문장 표시하기
+    document.getElementById("date-info").textContent =
+      `${today.getFullYear()}년 ${today.getMonth() + 1}월 ${today.getDate()}일 · #${diffDays + 1}`;
+    document.getElementById("target-sentence").textContent = todaySentence.de;
+
+    const userInput = document.getElementById("user-input");
+    const result = document.getElementById("result");
+
+    function addChar(char) {
+      userInput.value += char;
+      userInput.focus();
+    }
+
+    function checkAnswer() {
+      if (userInput.value.trim() === todaySentence.de) {
+        result.innerHTML = `정답입니다! 완벽하게 필사했어요.<br>뜻: ${todaySentence.ko}`;
+        result.style.color = "green";
+      } else {
+        result.textContent = "아직 다른 부분이 있어요. 대소문자와 마침표까지 확인해 보세요!";
+        result.style.color = "crimson";
+      }
+    }
+
+    userInput.addEventListener("keydown", function(event) {
+      if (event.key === "Enter") {
+        checkAnswer();
+      }
+    });
+  </script>
+</body>
+</html>
