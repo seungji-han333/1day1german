@@ -33,7 +33,7 @@
       width: 100%;
       font-size: 18px;
       padding: 10px;
-      margin-top: 10px;
+      margin-top: 0;
       box-sizing: border-box;
     }
     #check-btn {
@@ -47,6 +47,71 @@
       font-weight: bold;
       margin-top: 15px;
       line-height: 1.5;
+    }
+    .result-line {
+      display: block;
+    }
+    .sentence-author {
+      font-size: 15px;
+      font-weight: normal;
+      color: #555;
+      margin-top: 4px;
+    }
+    .input-wrapper {
+      position: relative;
+      margin-top: 10px;
+    }
+    #user-input {
+      width: 100%;
+      font-size: 18px;
+      padding: 10px;
+      margin-top: 0;
+      box-sizing: border-box;
+    }
+    .umlaut-popup {
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 0;
+      transform: translateX(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      font-size: 18px;
+      font-weight: bold;
+      color: #222;
+      background-color: #fff;
+      border: 1px solid #bbb;
+      border-radius: 8px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+      cursor: pointer;
+      white-space: nowrap;
+      z-index: 10;
+    }
+    .umlaut-popup[hidden] {
+      display: none;
+    }
+    .umlaut-popup.selected {
+      background-color: #1a73e8;
+      color: #fff;
+      border-color: #1a73e8;
+    }
+    .umlaut-popup .umlaut-hint {
+      font-size: 11px;
+      font-weight: normal;
+      opacity: 0.7;
+    }
+    .umlaut-popup::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 6px solid transparent;
+      border-top-color: #bbb;
+    }
+    .umlaut-popup.selected::after {
+      border-top-color: #1a73e8;
     }
   </style>
 </head>
@@ -64,25 +129,25 @@
     <button type="button" onclick="addChar('ü')">ü</button>
     <button type="button" onclick="addChar('ß')">ß</button>
   </div>
-
-  <input type="text" id="user-input" placeholder="위 문장을 그대로 입력해 보세요">
-  <button type="button" id="check-btn" onclick="checkAnswer()">확인</button>
-
+  <div class="input-wrapper">
+   <input type="text" id="user-input" placeholder="위 문장을 그대로 입력해 보세요">
+   <button type="button" id="umlaut-popup" class="umlaut-popup" tabindex="-1" aria-label="움라우트 변환" hidden></button>
+  </div>
   <p id="result"></p>
 
   <script>
     // 1. 매일 돌아가며 나올 독일어 문장 목록 (원하는 만큼 계속 추가 가능)
     const sentences = [
-      { de: "Aller Anfang ist schwer.", ko: "모든 시작은 어렵다." },
-      { de: "Übung macht den Meister.", ko: "연습이 달인을 만든다." },
-      { de: "Gute Freunde sind wie gute Bücher.", ko: "좋은 친구는 좋은 책과 같다." },
-      { de: "Morgenstund hat Gold im Mund.", ko: "아침 시간은 입에 황금을 물고 있다. (일찍 일어나는 새가 벌레를 잡는다)" },
-      { de: "Ohne Fleiß kein Preis.", ko: "부지런함 없이는 대가도 없다." },
-      { de: "Der Weg ist das Ziel.", ko: "길 그 자체가 목적지다." },
-      { de: "Ende gut, alles gut.", ko: "끝이 좋으면 다 좋다." },
-      { de: "Die Gedanken sind frei.", ko: "생각은 자유롭다." },
-      { de: "Es irrt der Mensch, solang' er strebt.", ko: "인간은 노력하는 한 방황한다." },
-      { de: "Wer fremde Sprachen nicht kennt, weiß nichts von seiner eigenen. .", ko: "외국어를 모르는 사람은 자기 자신의 언어에 대해서도 아무것도 모른다. " },
+      { de: "Aller Anfang ist schwer.", ko: "모든 시작은 어렵다.", author: "" },
+      { de: "Übung macht den Meister.", ko: "연습이 달인을 만든다.", author: "" },
+      { de: "Gute Freunde sind wie gute Bücher.", ko: "좋은 친구는 좋은 책과 같다.", author: "" },
+      { de: "Morgenstund hat Gold im Mund.", ko: "아침 시간은 입에 황금을 물고 있다. (일찍 일어나는 새가 벌레를 잡는다)", author: "" },
+      { de: "Ohne Fleiß kein Preis.", ko: "부지런함 없이는 대가도 없다.", author: "" },
+      { de: "Der Weg ist das Ziel.", ko: "길 그 자체가 목적지다.", author: "" },
+      { de: "Ende gut, alles gut.", ko: "끝이 좋으면 다 좋다.", author: "" },
+      { de: "Die Gedanken sind frei.", ko: "생각은 자유롭다.", author: "" },
+      { de: "Es irrt der Mensch, solang' er strebt.", ko: "인간은 노력하는 한 방황한다.", author: "요한 볼프강 폰 괴테" },
+      { de: "Wer fremde Sprachen nicht kennt, weiß nichts von seiner eigenen.", ko: "외국어를 모르는 사람은 자기 자신의 언어에 대해서도 아무것도 모른다.", author: "요한 볼프강 폰 괴테" },
 
     ];
 
@@ -106,25 +171,209 @@
     const userInput = document.getElementById("user-input");
     const result = document.getElementById("result");
 
+    // 1. 기존 특수문자 버튼용 (동작 유지 + 열려 있는 팝업 닫기)
     function addChar(char) {
+      hideUmlautPopup();
       userInput.value += char;
       userInput.focus();
     }
 
+    // 2. 정답 확인 (뜻 아래에 -이름- 표시)
     function checkAnswer() {
       if (userInput.value.trim() === todaySentence.de) {
-        result.innerHTML = `정답입니다! 완벽하게 필사했어요.<br>뜻: ${todaySentence.ko}`;
         result.style.color = "green";
+        result.textContent = "";
+
+        const msg = document.createElement("span");
+        msg.className = "result-line";
+        msg.textContent = "정답입니다! 완벽하게 필사했어요.";
+
+        const meaning = document.createElement("span");
+        meaning.className = "result-line";
+        meaning.textContent = `뜻: ${todaySentence.ko}`;
+
+        result.append(msg, meaning);
+
+        if (todaySentence.author) {
+          const author = document.createElement("span");
+          author.className = "result-line sentence-author";
+          author.textContent = `-${todaySentence.author}-`;
+          result.append(author);
+        }
       } else {
         result.textContent = "아직 다른 부분이 있어요. 대소문자와 마침표까지 확인해 보세요!";
         result.style.color = "crimson";
       }
     }
 
+    // 3. a, o, u, s 입력 시 글자 위에 움라우트 팝업 띄우기
+    const umlautPopup = document.getElementById("umlaut-popup");
+    const umlautMap = {
+      a: "ä",
+      A: "Ä",
+      o: "ö",
+      O: "Ö",
+      u: "ü",
+      U: "Ü",
+      s: "ß"
+    };
+
+    // 방금 친 글자의 정확한 가로(X) 위치를 재기 위한 보이지 않는 측정용 요소
+    const textMirror = document.createElement("span");
+    textMirror.style.position = "fixed";
+    textMirror.style.top = "-9999px";
+    textMirror.style.left = "-9999px";
+    textMirror.style.visibility = "hidden";
+    textMirror.style.whiteSpace = "pre";
+    textMirror.style.pointerEvents = "none";
+    document.body.appendChild(textMirror);
+
+    let activeUmlaut = null; // { index, baseChar, umlautChar, selected }
+
+    function positionUmlautPopup() {
+      if (!activeUmlaut) return;
+
+      const style = window.getComputedStyle(userInput);
+      textMirror.style.fontFamily = style.fontFamily;
+      textMirror.style.fontSize = style.fontSize;
+      textMirror.style.fontWeight = style.fontWeight;
+      textMirror.style.fontStyle = style.fontStyle;
+      textMirror.style.letterSpacing = style.letterSpacing;
+      textMirror.style.wordSpacing = style.wordSpacing;
+
+      const textBefore = userInput.value.slice(0, activeUmlaut.index);
+      const textIncluding = userInput.value.slice(0, activeUmlaut.index + 1);
+
+      textMirror.textContent = textBefore;
+      const beforeWidth = textMirror.getBoundingClientRect().width;
+
+      textMirror.textContent = textIncluding;
+      const afterWidth = textMirror.getBoundingClientRect().width;
+
+      const paddingLeft = parseFloat(style.paddingLeft) || 0;
+      const borderLeft = parseFloat(style.borderLeftWidth) || 0;
+      const charCenter = paddingLeft + borderLeft + (beforeWidth + afterWidth) / 2 - userInput.scrollLeft;
+
+      // 입력창 좌우 바깥으로 튀어나가지 않도록 위치 보정
+      const halfWidth = umlautPopup.offsetWidth / 2;
+      const maxLeft = Math.max(halfWidth, userInput.offsetWidth - halfWidth);
+      const clampedLeft = Math.min(Math.max(charCenter, halfWidth), maxLeft);
+
+      umlautPopup.style.left = `${clampedLeft}px`;
+    }
+
+    function renderUmlautPopup() {
+      if (!activeUmlaut) return;
+
+      umlautPopup.textContent = "";
+
+      const charSpan = document.createElement("span");
+      charSpan.textContent = activeUmlaut.umlautChar;
+
+      const hintSpan = document.createElement("span");
+      hintSpan.className = "umlaut-hint";
+      hintSpan.textContent = activeUmlaut.selected ? "Enter" : "Tab";
+
+      umlautPopup.append(charSpan, hintSpan);
+      umlautPopup.classList.toggle("selected", activeUmlaut.selected);
+      umlautPopup.hidden = false;
+
+      positionUmlautPopup();
+    }
+
+    function showUmlautPopup(index, baseChar) {
+      activeUmlaut = {
+        index,
+        baseChar,
+        umlautChar: umlautMap[baseChar],
+        selected: false
+      };
+      renderUmlautPopup();
+    }
+
+    function hideUmlautPopup() {
+      activeUmlaut = null;
+      umlautPopup.hidden = true;
+      umlautPopup.classList.remove("selected");
+    }
+
+    function applyUmlaut() {
+      if (!activeUmlaut) return;
+
+      const { index, baseChar, umlautChar } = activeUmlaut;
+      const value = userInput.value;
+
+      if (value[index] === baseChar) {
+        userInput.value = value.slice(0, index) + umlautChar + value.slice(index + 1);
+        userInput.setSelectionRange(index + 1, index + 1);
+      }
+
+      hideUmlautPopup();
+      userInput.focus();
+    }
+
+    // 글자를 새로 입력했을 때 팝업 띄우기
+    userInput.addEventListener("input", function(event) {
+      if (event.isComposing) {
+        hideUmlautPopup();
+        return;
+      }
+
+      if (event.inputType === "insertText" && event.data && event.data.length === 1 && umlautMap[event.data]) {
+        const caretPos = userInput.selectionStart;
+        if (caretPos !== null && caretPos > 0) {
+          showUmlautPopup(caretPos - 1, event.data);
+          return;
+        }
+      }
+
+      hideUmlautPopup();
+    });
+
+    // 키보드 조작 (기존 Enter 정답 확인 기능 통합)
     userInput.addEventListener("keydown", function(event) {
+      if (event.isComposing) return;
+
+      if (activeUmlaut) {
+        if (event.key === "Tab" && !event.shiftKey) {
+          event.preventDefault();
+          if (event.repeat) return;
+          activeUmlaut.selected = !activeUmlaut.selected;
+          renderUmlautPopup();
+          return;
+        }
+
+        if (event.key === "Enter" && activeUmlaut.selected) {
+          event.preventDefault();
+          applyUmlaut();
+          return;
+        }
+
+        if (event.key === "Escape") {
+          event.preventDefault();
+          hideUmlautPopup();
+          return;
+        }
+
+        // 일반 타이핑이나 Tab 없이 누른 Enter는 팝업만 닫고 원래 동작 실행
+        hideUmlautPopup();
+      }
+
       if (event.key === "Enter") {
         checkAnswer();
       }
+    });
+
+    // 팝업을 마우스·터치로 직접 눌러도 변환되게 처리
+    umlautPopup.addEventListener("mousedown", function(event) {
+      event.preventDefault();
+      applyUmlaut();
+    });
+
+    userInput.addEventListener("click", hideUmlautPopup);
+    userInput.addEventListener("blur", hideUmlautPopup);
+    window.addEventListener("resize", function() {
+      if (activeUmlaut) positionUmlautPopup();
     });
   </script>
 </body>
