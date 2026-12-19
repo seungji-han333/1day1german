@@ -10,5 +10,10 @@
       { de: "Die Gedanken sind frei.", ko: "생각은 자유롭다.", author: "" },
       { de: "Es irrt der Mensch, solang' er strebt.", ko: "인간은 노력하는 한 방황한다.", author: "요한 볼프강 폰 괴테" },
       { de: "Wer fremde Sprachen nicht kennt, weiß nichts von seiner eigenen.", ko: "외국어를 모르는 사람은 자기 자신의 언어에 대해서도 아무것도 모른다.", author: "요한 볼프강 폰 괴테" },
-
+      { de: "Die Grenzen meiner Sprache bedeuten die Grenzen meiner Welt.	", ko: "내 언어의 한계는 내 세계의 한계를 뜻한다.	", author: "루트비히 비트겐슈타인" },
+      { de: "Was mich nicht umbringt, macht mich stark.", ko: "나를 죽이지 못하는 것은 나를 더 강하게 만든다.", author: "프리드리히 니체" },
+      { de: "Viele Köche verderben den Brei.", ko: "요리사가 많으면 죽을 망친다(사공이 많으면 배가 산으로 간다).", author: "" },
+      { de: "Wege entstehen dadurch, dass man sie geht.", ko: "길은 걸어가면서 만들어진다.", author: "프란츠 카프카" },
+      { de: "Was man nicht aufgibt, hat man nie verloren.", ko: "포기하지 않은 것은 결코 잃은 것이 아니다.", author: "프리드리히 실러" },
+      { de: "", ko: "", author: "" },
     ];

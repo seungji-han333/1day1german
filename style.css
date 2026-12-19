@@ -107,3 +107,107 @@ body {
     .umlaut-popup.selected::after {
       border-top-color: #1a73e8;
     }
+/* ===== 모바일 최적화 & 터치 개선 ===== */
+button {
+  touch-action: manipulation; /* 빠른 연속 터치 시 화면 확대 방지 */
+}
+
+#target-sentence {
+  overflow-wrap: break-word; /* 아주 긴 독일어 단어가 상자 밖으로 나가지 않게 줄바꿈 */
+}
+
+/* 움라우트 버튼 7개를 한 줄에 고르게 배치 + 손가락으로 누르기 편한 높이 */
+.umlaut-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0;
+}
+
+.umlaut-buttons button {
+  box-sizing: border-box;
+  flex: 1 1 0;
+  min-width: 36px;
+  min-height: 44px;
+  font-size: 18px;
+  padding: 8px 0;
+  margin: 0;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background-color: #fff;
+}
+
+.umlaut-buttons button:active {
+  background-color: #e8e8e8; /* 모바일에서 눌렸을 때 시각적 반응 */
+}
+
+#user-input {
+  min-height: 46px;
+  border: 1px solid #bbb;
+  border-radius: 6px;
+}
+
+#check-btn {
+  box-sizing: border-box;
+  min-height: 46px;
+  border: 1px solid #1a73e8;
+  border-radius: 6px;
+  background-color: #1a73e8;
+  color: #fff;
+  font-weight: bold;
+}
+
+#check-btn:active {
+  background-color: #1558b0;
+}
+
+/* 터치 기기(스마트폰·태블릿)에서는 팝업 키보드 힌트(Tab/Enter) 숨기고 크게 표시 */
+@media (hover: none) and (pointer: coarse) {
+  .umlaut-popup {
+    padding: 8px 14px;
+    font-size: 20px;
+  }
+  .umlaut-popup .umlaut-hint {
+    display: none;
+  }
+}
+
+/* 화면 너비 600px 이하(스마트폰) 전용 크기·여백 조정 */
+@media (max-width: 600px) {
+  body {
+    margin: 20px auto;
+    padding: 0 16px;
+  }
+  h1 {
+    font-size: 24px;
+    margin-bottom: 10px;
+  }
+  #target-sentence {
+    font-size: 19px;
+    padding: 14px;
+    line-height: 1.45;
+  }
+  /* iOS Safari는 입력창 글씨가 16px 미만이면 터치 시 화면을 혼자 확대하므로 16px 이상 유지 */
+  #user-input {
+    font-size: 16px;
+    padding: 10px 12px;
+  }
+  #check-btn {
+    width: 100%;
+    font-size: 17px;
+  }
+  #result {
+    font-size: 16px;
+  }
+}
+
+/* 아주 좁은 화면(400px 이하)에서도 7개 버튼이 한 줄에 들어가도록 미세 조정 */
+@media (max-width: 400px) {
+  .umlaut-buttons {
+    gap: 5px;
+  }
+  .umlaut-buttons button {
+    min-width: 34px;
+    font-size: 16px;
+  }
+}

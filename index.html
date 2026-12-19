@@ -2,8 +2,17 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <title>오늘의 독일어 필사</title>
-<link rel="stylesheet" href="style.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>오늘의 독일어 필사 - 하루 한 문장 독일어 연습</title>
+  <meta name="description" content="매일 바뀌는 독일어 명언과 속담 한 문장을 직접 따라 써 보며 익히는 무료 독일어 필사 게임입니다.">
+
+  <!-- 카톡·SNS 링크 공유 시 미리보기로 뜰 정보 -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="오늘의 독일어 필사">
+  <meta property="og:description" content="매일 한 문장씩 독일어 명언·속담을 따라 써 보세요.">
+  <meta property="og:url" content="https://1day1german.netlify.app">
+
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <h1>오늘의 독일어 한 문장</h1>
@@ -20,7 +29,7 @@
     <button type="button" onclick="addChar('ß')">ß</button>
   </div>
   <div class="input-wrapper">
-   <input type="text" id="user-input" placeholder="위 문장을 그대로 입력해 보세요">
+   <input type="text" id="user-input" lang="de" placeholder="위 문장을 그대로 입력해 보세요" autocorrect="off" autocapitalize="none" spellcheck="false" autocomplete="off" enterkeyhint="done">
    <button type="button" id="umlaut-popup" class="umlaut-popup" tabindex="-1" aria-label="움라우트 변환" hidden></button>
   </div>
   <button type="button" id="check-btn" onclick="checkAnswer()">확인</button>
